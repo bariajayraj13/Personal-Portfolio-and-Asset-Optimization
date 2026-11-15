@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 
 from models.risk_profile import RiskProfile
 from schemas.risk_profile import RiskProfileCreate
-from ml.risk_profiler import get_calculated_risk_score
 
 
 class RiskProfileValidationError(Exception):
@@ -46,14 +45,21 @@ def create_risk_profile(
             "Maximum loss amount must be a positive finite number"
         )
 
-    # Calculate risk score using the ML module
+    # Import ML module only when risk scoring is requested.
+    # This prevents pandas and other ML dependencies from loading
+    # during normal application startup.
     try:
+        from ml.risk_profiler import get_calculated_risk_score
+
         risk_score = get_calculated_risk_score(
             investment_horizon_years=horizon,
             max_loss_amount=max_loss
         )
+
     except Exception as exc:
-        raise RiskScoringError("Unable to calculate risk score") from exc
+        raise RiskScoringError(
+            "Unable to calculate risk score"
+        ) from exc
 
     # Validate ML output
     if (
