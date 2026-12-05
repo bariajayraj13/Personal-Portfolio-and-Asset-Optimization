@@ -8,4 +8,9 @@ export default defineConfig({
     port: 5173,
     host: true,
   },
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    exclude: ['**/*.test.mjs', 'node_modules/**'],
+  },
 });
